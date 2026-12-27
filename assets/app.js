@@ -18,6 +18,10 @@
 
   const CATEGORIES = Array.isArray(window.QUOTES_CATEGORIES) ? window.QUOTES_CATEGORIES : [];
   const QUOTES = Array.isArray(window.QUOTES_DATA) ? window.QUOTES_DATA : [];
+  const PROMPTS =
+    window.QUOTES_PROMPTS && typeof window.QUOTES_PROMPTS === 'object'
+      ? window.QUOTES_PROMPTS
+      : {};
   const QUOTE_BY_ID = new Map(QUOTES.map((q) => [q.id, q]));
 
   const free4Talk = window.Free4Talk();
@@ -38,6 +42,7 @@
     quoteText: document.getElementById('quoteText'),
     quoteAuthor: document.getElementById('quoteAuthor'),
     quoteSource: document.getElementById('quoteSource'),
+    discussionPrompt: document.getElementById('discussionPrompt'),
     quoteCounter: document.getElementById('quoteCounter'),
     syncStatus: document.getElementById('syncStatus'),
     prevBtn: document.getElementById('prevBtn'),
@@ -47,6 +52,7 @@
     saveLabel: document.getElementById('saveLabel'),
     copyBtn: document.getElementById('copyBtn'),
     copyLabel: document.getElementById('copyLabel'),
+    promptBtn: document.getElementById('promptBtn'),
     syncToggleBtn: document.getElementById('syncToggleBtn'),
     syncToggleLabel: document.getElementById('syncToggleLabel'),
     participantsPopover: document.getElementById('participantsPopover'),
@@ -102,6 +108,7 @@
     savedIds: initialSavedIds,
     indexTab: 'all',
     searchQuery: '',
+    showPrompt: Boolean(savedPrefs.showPrompt),
     isIndexOpen: false,
     isParticipantsOpen: false,
     // Free4Talk room state
@@ -126,6 +133,7 @@
           theme: state.theme,
           savedIds: Array.from(state.savedIds),
           lastQuoteId: state.currentId,
+          showPrompt: state.showPrompt,
         })
       );
     } catch (err) {
@@ -219,6 +227,16 @@
       els.quoteAuthor.textContent = quote.author;
       els.quoteSource.textContent = quote.source || '';
 
+      const promptText = PROMPTS[quote.id] || '';
+      const shouldShowPrompt = state.showPrompt && Boolean(promptText);
+      els.discussionPrompt.textContent = promptText;
+      els.discussionPrompt.hidden = !shouldShowPrompt;
+      els.promptBtn.setAttribute('aria-pressed', state.showPrompt ? 'true' : 'false');
+      els.promptBtn.setAttribute(
+        'aria-label',
+        state.showPrompt ? 'Hide discussion prompt' : 'Show discussion prompt'
+      );
+
       const pool = getFilteredQuotes();
       const idxInPool = pool.findIndex((q) => q.id === quote.id);
       const displayIdx = idxInPool >= 0 ? idxInPool + 1 : quote.id;
@@ -309,6 +327,7 @@
       type: MSG_TYPE.SPOTLIGHT_QUOTE,
       quoteId: state.currentId,
       category: state.category,
+      showPrompt: state.showPrompt,
     });
   };
 
@@ -421,15 +440,25 @@
     }
   };
 
+  const togglePrompt = () => {
+    state.showPrompt = !state.showPrompt;
+    persistPrefs();
+    updateQuoteDisplay(false);
+    broadcastSpotlight();
+  };
+
   const copyActiveQuote = () => {
     const quote = getCurrentQuote();
     if (!quote) return;
+    const promptLine =
+      state.showPrompt && PROMPTS[quote.id] ? '\nDiscussion: ' + PROMPTS[quote.id] : '';
     const formatted =
       '\u201C' +
       quote.text +
       '\u201D\n' +
       quote.author +
-      (quote.source ? ' (' + quote.source + ')' : '');
+      (quote.source ? ' (' + quote.source + ')' : '') +
+      promptLine;
 
     const showCopied = () => {
       window.clearTimeout(copyTimer);
@@ -501,6 +530,9 @@
     if (!state.inRoom || state.me.role !== ROLE.GUEST) return;
     state.followHost = true;
     if (state.ownerSpotlight && QUOTE_BY_ID.has(state.ownerSpotlight.quoteId)) {
+      if (typeof state.ownerSpotlight.showPrompt === 'boolean') {
+        state.showPrompt = state.ownerSpotlight.showPrompt;
+      }
       state.category = state.ownerSpotlight.category || ALL_CATEGORY;
       renderCategoryRail();
       setActiveQuote(state.ownerSpotlight.quoteId, {
@@ -701,6 +733,7 @@
   els.shuffleBtn.addEventListener('click', goShuffle);
   els.saveBtn.addEventListener('click', toggleSave);
   els.copyBtn.addEventListener('click', copyActiveQuote);
+  els.promptBtn.addEventListener('click', togglePrompt);
   els.syncToggleBtn.addEventListener('click', toggleSyncButton);
   els.returnToHostBtn.addEventListener('click', returnToHost);
 
@@ -770,6 +803,8 @@
       toggleSave();
     } else if (e.key.toLowerCase() === 'c' && !e.metaKey && !e.ctrlKey && !e.altKey) {
       copyActiveQuote();
+    } else if (e.key.toLowerCase() === 'p' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      togglePrompt();
     }
   });
 
@@ -857,9 +892,13 @@
       state.ownerSpotlight = {
         quoteId: payload.quoteId,
         category: targetCategory,
+        showPrompt: typeof payload.showPrompt === 'boolean' ? payload.showPrompt : state.showPrompt,
       };
 
       if (state.followHost) {
+        if (typeof payload.showPrompt === 'boolean') {
+          state.showPrompt = payload.showPrompt;
+        }
         state.category = targetCategory;
         renderCategoryRail();
         setActiveQuote(payload.quoteId, {

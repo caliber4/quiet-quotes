@@ -393,6 +393,19 @@ input:focus-visible {
   color: var(--ink-secondary);
 }
 
+.discussion-prompt {
+  margin: clamp(0.8rem, 2.2vh, 1.6rem) 0 0;
+  padding-top: clamp(0.6rem, 1.6vh, 1.1rem);
+  border-top: 1px solid var(--line);
+  width: min(100%, 46ch);
+  font-family: var(--font-sans);
+  font-size: clamp(0.86rem, 1.35vw, 0.96rem);
+  font-weight: 400;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
+
 .stage-counter-row {
   margin-top: clamp(0.7rem, 2.2vh, 2.2rem);
   display: flex;
@@ -471,8 +484,13 @@ input:focus-visible {
   background-color: var(--line);
 }
 
-.dock-btn[aria-pressed="true"]#saveBtn {
+.dock-btn[aria-pressed="true"]#saveBtn,
+.dock-btn[aria-pressed="true"]#promptBtn {
   color: var(--accent);
+}
+
+.dock-btn[aria-pressed="true"]#promptBtn {
+  background-color: var(--accent-soft);
 }
 
 .dock-btn[aria-pressed="true"]#saveBtn svg path {
@@ -822,6 +840,12 @@ input:focus-visible {
     margin-top: 0.75rem;
   }
 
+  .discussion-prompt {
+    margin-top: 0.6rem;
+    padding-top: 0.5rem;
+    font-size: 0.85rem;
+  }
+
   .stage-counter-row {
     margin-top: 0.55rem;
   }
@@ -871,6 +895,7 @@ body[data-display-mode="MINIMIZED"] .app-shell {
 body[data-display-mode="MINIMIZED"] .top-bar,
 body[data-display-mode="MINIMIZED"] .category-rail,
 body[data-display-mode="MINIMIZED"] .quote-glyph,
+body[data-display-mode="MINIMIZED"] .discussion-prompt,
 body[data-display-mode="MINIMIZED"] .dock-divider,
 body[data-display-mode="MINIMIZED"] .dock-actions,
 body[data-display-mode="MINIMIZED"] #shuffleBtn,

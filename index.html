@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="./assets/styles.css" />
     <script src="./assets/free4talk.js" defer></script>
     <script src="./assets/quotes.js" defer></script>
+    <script src="./assets/prompts.js" defer></script>
     <script src="./assets/app.js" defer></script>
   </head>
   <body data-display-mode="NORMAL">
@@ -117,6 +118,8 @@
             </figcaption>
           </figure>
 
+          <p class="discussion-prompt" id="discussionPrompt" hidden></p>
+
           <div class="stage-counter-row">
             <span class="quote-counter" id="quoteCounter">001 / 200</span>
             <span class="sync-status" id="syncStatus" hidden></span>
@@ -173,6 +176,20 @@
                 <path d="M10.5 5.5V4a1.25 1.25 0 0 0-1.25-1.25H4.25A1.25 1.25 0 0 0 3 4v6.75A1.25 1.25 0 0 0 4.25 12H5.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
               </svg>
               <span class="btn-label" id="copyLabel">Copy</span>
+            </button>
+
+            <button
+              type="button"
+              class="dock-btn"
+              id="promptBtn"
+              aria-pressed="false"
+              aria-label="Show discussion prompt"
+              title="Toggle discussion prompt (P)"
+            >
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 3.75h10a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1H7l-3 2.5v-2.5H3a1 1 0 0 1-1-1v-5.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+              </svg>
+              <span class="btn-label">Prompt</span>
             </button>
 
             <button

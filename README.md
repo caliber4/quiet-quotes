@@ -24,7 +24,8 @@ A minimalist typography app presenting 200 curated quotes across 10 fields (incl
 - `ArrowLeft`: Previous quote
 - `R`: Shuffle to a random quote
 - `S`: Save or remove quote from favorites
-- `C`: Copy active quote
+- `C`: Copy active quote (includes discussion prompt when shown)
+- `P`: Show or hide the one-line discussion prompt
 - `/` or `Cmd/Ctrl + K`: Open search index
 - `Escape`: Close open sheet or popover
 

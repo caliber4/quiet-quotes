@@ -5,7 +5,7 @@ Quiet Quotes is a zero-dependency static HTML/CSS/JS Free4Talk External App feat
 ## Commands
 
 - Local preview server (matches Free4Talk dev port): `python3 -m http.server 3456`
-- Syntax check: `node --check assets/free4talk.js && node --check assets/quotes.js && node --check assets/prompts.js && node --check assets/app.js`
+- Syntax check: `node --check assets/free4talk.js && node --check assets/parlor-bridge.js && node --check assets/quotes.js && node --check assets/prompts.js && node --check assets/app.js`
 - Integrity check: run the Node/Python checks described in `docs/QUOTES_DATA.md` (verifies 200 unique quotes, category counts, zero emojis, 48x48 `icon.png`, and metadata limits).
 
 ## Context Routing
@@ -15,6 +15,7 @@ Quiet Quotes is a zero-dependency static HTML/CSS/JS Free4Talk External App feat
 | `index.html` | Semantic app shell, quote stage, category rail, index sheet, participant popover |
 | `assets/styles.css` | Light/dark design tokens, typography scale, motion, mobile and `MINIMIZED` layouts |
 | `assets/free4talk.js` | Free4Talk `postMessage` iframe client and `external-app-client.html` profile helper |
+| `assets/parlor-bridge.js` | Parlor (`gamegroup`) `parlor-bridge` v1 adapter (theme sync, header status, share to chat) |
 | `assets/quotes.js` | `window.QUOTES_CATEGORIES` (10) and `window.QUOTES_DATA` (200 curated quotes) |
 | `assets/prompts.js` | `window.QUOTES_PROMPTS` (200 one-line speaking prompts mapped by quote ID) |
 | `assets/app.js` | State management, history-aware shuffle, search, favorites, theme, room sync |
@@ -30,3 +31,4 @@ Quiet Quotes is a zero-dependency static HTML/CSS/JS Free4Talk External App feat
 - **Publishing Limits:** Keep `index.html` and `icon.png` (exact `48x48` PNG) in the app root directory. App Name max 20 chars (`Quiet Quotes`, 12 chars). App Description max 150 chars.
 - **Minimized Mode:** When `DISPLAY_MODE === 'MINIMIZED'`, switch to compact floating layout (`body[data-display-mode="MINIMIZED"]`). The app produces no audio.
 - **Content Hygiene:** Exactly 200 unique quotes, zero emojis anywhere, curly quotes inside passages where applicable, no em dashes in UI prose.
+- **Parlor Bridge Compatibility:** `assets/parlor-bridge.js` speaks `parlor-bridge` v1 (`game:ready`, `game:status`, `game:chat`, `parlor:init`, `parlor:event`), pins the parent origin after the first valid `https://` or `localhost` message, and stays silent inside Free4Talk iframes.

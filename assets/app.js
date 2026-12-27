@@ -25,6 +25,7 @@
   const QUOTE_BY_ID = new Map(QUOTES.map((q) => [q.id, q]));
 
   const free4Talk = window.Free4Talk();
+  const parlorBridge = typeof window.ParlorBridge === 'function' ? window.ParlorBridge() : null;
 
   const els = {
     html: document.documentElement,
@@ -53,6 +54,8 @@
     copyBtn: document.getElementById('copyBtn'),
     copyLabel: document.getElementById('copyLabel'),
     promptBtn: document.getElementById('promptBtn'),
+    shareChatBtn: document.getElementById('shareChatBtn'),
+    shareChatLabel: document.getElementById('shareChatLabel'),
     syncToggleBtn: document.getElementById('syncToggleBtn'),
     syncToggleLabel: document.getElementById('syncToggleLabel'),
     participantsPopover: document.getElementById('participantsPopover'),
@@ -123,6 +126,7 @@
 
   let transitionTimer = null;
   let copyTimer = null;
+  let shareTimer = null;
   let lastFocusedBeforeSheet = null;
 
   const persistPrefs = () => {
@@ -250,6 +254,7 @@
 
       els.savedCountBadge.textContent = String(state.savedIds.size);
       updateSyncUI();
+      pushParlorStatus(quote, displayIdx, total);
     };
 
     const reducedMotion =
@@ -438,6 +443,54 @@
     if (state.isIndexOpen) {
       renderIndexList();
     }
+  };
+
+  const pushParlorStatus = (quote, displayIdx, total) => {
+    if (!parlorBridge || !parlorBridge.isConnected() || !quote) return;
+    const countLabel = '(' + padNumber(displayIdx) + '/' + padNumber(total) + ')';
+    const label =
+      quote.category === 'Bhagavad Gita' && quote.source
+        ? 'Bhagavad Gita ' +
+          quote.source.replace('Chapter ', '').replace(', Verse ', '.') +
+          ' ' +
+          countLabel
+        : quote.category + ': ' + quote.author + ' ' + countLabel;
+    parlorBridge.sendStatus(label);
+  };
+
+  const shareQuoteToParlorChat = () => {
+    if (!parlorBridge || !parlorBridge.isConnected()) return;
+    const quote = getCurrentQuote();
+    if (!quote) return;
+
+    const attribution =
+      quote.author + (quote.source ? ' (' + quote.source + ')' : '');
+    const promptPart =
+      state.showPrompt && PROMPTS[quote.id] ? ' | Ask: ' + PROMPTS[quote.id] : '';
+
+    // Keep message comfortably within parlor-bridge's 240-char chat limit
+    const baseText = '\u201C' + quote.text + '\u201D ' + attribution;
+    let payload = baseText + promptPart;
+    if (payload.length > 240) {
+      const reserve = attribution.length + 7;
+      const trimmedQuote = quote.text.slice(0, Math.max(40, 240 - reserve)).trim();
+      payload = '\u201C' + trimmedQuote + '\u2026\u201D ' + attribution;
+    }
+
+    const res = parlorBridge.sendChat(payload);
+    window.clearTimeout(shareTimer);
+    if (res.ok) {
+      els.shareChatLabel.textContent = 'Shared';
+      els.shareChatBtn.classList.add('is-confirmed');
+    } else if (res.reason === 'rate-limited') {
+      els.shareChatLabel.textContent = 'Wait 3s';
+    } else {
+      return;
+    }
+    shareTimer = window.setTimeout(() => {
+      els.shareChatLabel.textContent = 'Share';
+      els.shareChatBtn.classList.remove('is-confirmed');
+    }, 1800);
   };
 
   const togglePrompt = () => {
@@ -734,6 +787,7 @@
   els.saveBtn.addEventListener('click', toggleSave);
   els.copyBtn.addEventListener('click', copyActiveQuote);
   els.promptBtn.addEventListener('click', togglePrompt);
+  els.shareChatBtn.addEventListener('click', shareQuoteToParlorChat);
   els.syncToggleBtn.addEventListener('click', toggleSyncButton);
   els.returnToHostBtn.addEventListener('click', returnToHost);
 
@@ -924,9 +978,32 @@
     updateSyncUI();
   });
 
+  /* Parlor (gamegroup) Bridge Listeners */
+  window.addEventListener('parlor:init', () => {
+    if (els.shareChatBtn) {
+      els.shareChatBtn.hidden = false;
+    }
+    const quote = getCurrentQuote();
+    if (quote) {
+      const pool = getFilteredQuotes();
+      const idxInPool = pool.findIndex((q) => q.id === quote.id);
+      pushParlorStatus(quote, idxInPool >= 0 ? idxInPool + 1 : quote.id, pool.length || QUOTES.length);
+    }
+  });
+
+  window.addEventListener('parlor:theme', (event) => {
+    const theme = event.detail && event.detail.theme;
+    if (theme === 'light' || theme === 'dark') {
+      applyTheme(theme);
+    }
+  });
+
   /* Initial boot */
   applyTheme(state.theme);
   renderCategoryRail();
   updateQuoteDisplay(false);
   free4Talk.sendReady();
+  if (parlorBridge) {
+    parlorBridge.sendReady();
+  }
 })();

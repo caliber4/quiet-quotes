@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="200 curated quotes across 10 fields, including Bhagavad Gita, with calm typography and shared room spotlight sync for Free4Talk."
+    />
+    <meta name="theme-color" content="#FAFAF7" />
+    <title>Quiet Quotes</title>
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('quiet-quotes:v1');
+          var saved = raw ? JSON.parse(raw).theme : null;
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#111113' : '#FAFAF7');
+        } catch (err) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="./assets/styles.css" />
+    <script src="./assets/free4talk.js" defer></script>
+    <script src="./assets/quotes.js" defer></script>
+    <script src="./assets/app.js" defer></script>
+  </head>
+  <body data-display-mode="NORMAL">
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="brand-group">
+          <h1 class="brand-title">Quiet Quotes</h1>
+          <span class="room-role" id="roomRoleBadge" hidden></span>
+        </div>
+
+        <div class="top-actions">
+          <button
+            type="button"
+            class="icon-btn room-trigger"
+            id="participantsBtn"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="participantsPopover"
+            aria-label="Room participants"
+            hidden
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="6" cy="5.5" r="2.25" stroke="currentColor" stroke-width="1.35" />
+              <path d="M2.25 12.75c0-2 1.65-3.25 3.75-3.25s3.75 1.25 3.75 3.25" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+              <circle cx="11.25" cy="6.25" r="1.75" stroke="currentColor" stroke-width="1.25" />
+              <path d="M10.75 9.6c1.6.15 3 1.15 3 2.9" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+            </svg>
+            <span class="room-count" id="roomCount">1</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="themeToggle"
+            aria-label="Switch to dark theme"
+            title="Switch theme"
+          >
+            <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.35" />
+              <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.15 1.15M11.45 11.45l1.15 1.15M12.6 3.4l-1.15 1.15M4.55 11.45L3.4 12.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+            </svg>
+            <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M13.2 9.85A5.5 5.5 0 0 1 6.15 2.8a5.65 5.65 0 1 0 7.05 7.05Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="text-btn"
+            id="openIndexBtn"
+            aria-haspopup="dialog"
+            aria-controls="indexSheet"
+          >
+            <span>Index</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="category-rail" aria-label="Quote fields">
+        <div class="category-track" id="categoryTrack" role="tablist" aria-label="Filter quotes by field"></div>
+      </nav>
+
+      <main class="stage" id="quoteStage" aria-live="polite" aria-atomic="true">
+        <div class="stage-inner" id="stageInner">
+          <div class="stage-meta-top">
+            <span class="quote-category" id="quoteCategory">Bhagavad Gita</span>
+            <button
+              type="button"
+              class="host-sync-chip"
+              id="returnToHostBtn"
+              hidden
+            >
+              Return to host
+            </button>
+          </div>
+
+          <figure class="quote-figure">
+            <div class="quote-glyph" aria-hidden="true">&#8220;</div>
+            <blockquote class="quote-text" id="quoteText"></blockquote>
+            <figcaption class="quote-caption">
+              <span class="quote-author" id="quoteAuthor"></span>
+              <span class="quote-source" id="quoteSource"></span>
+            </figcaption>
+          </figure>
+
+          <div class="stage-counter-row">
+            <span class="quote-counter" id="quoteCounter">001 / 200</span>
+            <span class="sync-status" id="syncStatus" hidden></span>
+          </div>
+        </div>
+      </main>
+
+      <footer class="control-dock">
+        <div class="dock-inner">
+          <div class="dock-group dock-nav">
+            <button type="button" class="dock-btn" id="prevBtn" aria-label="Previous quote">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M9.75 3.5L5.25 8l4.5 4.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="btn-label">Prev</span>
+            </button>
+
+            <button type="button" class="dock-btn" id="shuffleBtn" aria-label="Shuffle quote">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.25 4.75h2.2c1.1 0 1.85.5 2.55 1.5l1.95 2.95c.7 1 1.45 1.55 2.6 1.55h2.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+                <path d="M12.25 9.15l1.6 1.6-1.6 1.6M12.25 3.15l1.6 1.6-1.6 1.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M2.25 10.75h2.2c.9 0 1.55-.35 2.15-1.05M9.2 5.9c.6-.75 1.25-1.15 2.35-1.15h2.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+              </svg>
+              <span class="btn-label">Shuffle</span>
+            </button>
+
+            <button type="button" class="dock-btn" id="nextBtn" aria-label="Next quote">
+              <span class="btn-label">Next</span>
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6.25 3.5L10.75 8l-4.5 4.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="dock-divider" aria-hidden="true"></div>
+
+          <div class="dock-group dock-actions">
+            <button
+              type="button"
+              class="dock-btn"
+              id="saveBtn"
+              aria-pressed="false"
+              aria-label="Save quote"
+            >
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 2.5h8a.75.75 0 0 1 .75.75v10.25L8 10.65l-4.75 2.85V3.25A.75.75 0 0 1 4 2.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+              </svg>
+              <span class="btn-label" id="saveLabel">Save</span>
+            </button>
+
+            <button type="button" class="dock-btn" id="copyBtn" aria-label="Copy quote">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="5.5" y="5.5" width="7.5" height="8" rx="1.25" stroke="currentColor" stroke-width="1.35" />
+                <path d="M10.5 5.5V4a1.25 1.25 0 0 0-1.25-1.25H4.25A1.25 1.25 0 0 0 3 4v6.75A1.25 1.25 0 0 0 4.25 12H5.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+              </svg>
+              <span class="btn-label" id="copyLabel">Copy</span>
+            </button>
+
+            <button
+              type="button"
+              class="dock-btn sync-toggle-btn"
+              id="syncToggleBtn"
+              aria-pressed="true"
+              hidden
+            >
+              <span class="sync-dot" aria-hidden="true"></span>
+              <span class="btn-label" id="syncToggleLabel">Spotlight On</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <aside
+        class="participants-popover"
+        id="participantsPopover"
+        role="region"
+        aria-label="Active room participants"
+        hidden
+      >
+        <div class="popover-header">
+          <h2 class="popover-title">In This Session</h2>
+          <button type="button" class="icon-btn icon-btn-sm" id="closeParticipantsBtn" aria-label="Close participants">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <ul class="participant-list" id="participantList"></ul>
+        <p class="popover-note">Only room members who opened Quiet Quotes appear here.</p>
+      </aside>
+    </div>
+
+    <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+    <aside
+      class="index-sheet"
+      id="indexSheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="indexSheetTitle"
+      hidden
+    >
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title" id="indexSheetTitle">Index</h2>
+          <p class="sheet-subtitle" id="indexSubtitle">200 quotes across 10 fields</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeIndexBtn" aria-label="Close index">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-controls">
+        <div class="search-field">
+          <label class="sr-only" for="searchInput">Search quotes, authors, sources, or fields</label>
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.35" />
+            <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search quote, author, or field"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Index view">
+          <button type="button" class="segmented-btn is-active" id="tabAll" role="tab" aria-selected="true">
+            All
+          </button>
+          <button type="button" class="segmented-btn" id="tabSaved" role="tab" aria-selected="false">
+            Saved <span id="savedCountBadge">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sheet-list" id="indexList" role="list"></div>
+    </aside>
+  </body>
+</html>
